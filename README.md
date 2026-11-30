@@ -341,6 +341,9 @@ By contributing you agree that your contribution is licensed under the [AGPL-3.0
 ## Credits
 
 - 3D props: [KayKit Restaurant Bits](https://kaylousberg.itch.io/restaurant-bits) by [Kay Lousberg](https://kaylousberg.com) (CC0). License file in `apps/web/public/assets/kaykit-restaurant/`.
+- 3D furniture: [KayKit Furniture Bits](https://kaylousberg.itch.io/furniture-bits) by [Kay Lousberg](https://kaylousberg.com) (CC0). License file in `apps/web/public/assets/kaykit-furniture/`.
+- 3D bathroom props: Tiny Treats Bubbly Bathroom from [Tiny Treats](https://tinytreats.itch.io) by [Isa Lousberg](https://www.isalousberg.com) (CC0). License file in `apps/web/public/assets/tiny-treats-bathroom/`.
+- 3D café and bakery props: Tiny Treats Bakery Interior from [Tiny Treats](https://tinytreats.itch.io) by [Isa Lousberg](https://www.isalousberg.com) (CC0). License file in `apps/web/public/assets/tiny-treats-bakery/`.
 - Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Nunito](https://fonts.google.com/specimen/Nunito) (SIL Open Font License), via Google Fonts.
 - Built with [Firebase](https://firebase.google.com), [three.js](https://threejs.org), [React](https://react.dev), [Vite](https://vite.dev) and [Zod](https://zod.dev).
 

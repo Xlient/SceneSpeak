@@ -1,9 +1,12 @@
-import type { MaterialSettings, Vec3 } from "../scene-manifest";
+import type { Vec3 } from "../scene-manifest";
 import type { PropItem, SlotKind } from "./catalog-types";
 
 export const KAYKIT_DIR = "/assets/kaykit-restaurant";
 // Every KayKit glTF points at this shared atlas.
 export const KAYKIT_TEXTURE = `${KAYKIT_DIR}/restaurantbits_texture.png`;
+const FURNITURE_DIR = "/assets/kaykit-furniture";
+const BATHROOM_DIR = "/assets/tiny-treats-bathroom";
+const CAFE_DIR = "/assets/tiny-treats-bakery";
 const FURNITURE = 0.55;
 const CRATE = 0.35;
 
@@ -21,14 +24,14 @@ interface PropSpec {
 
 const scaled = (raw: Vec3, scale: number): Vec3 => [raw[0] * scale, raw[1] * scale, raw[2] * scale];
 
-const kaykit = (id: string, spec: PropSpec): PropItem => {
+const kaykitIn = (dir: string) => (id: string, spec: PropSpec): PropItem => {
   const size = scaled(spec.raw, spec.scale);
   return {
     kind: "prop",
     id,
     label: spec.label,
     tags: spec.tags,
-    url: `${KAYKIT_DIR}/${spec.file}.gltf`,
+    url: `${dir}/${spec.file}.gltf`,
     scale: spec.scale,
     size,
     fits: spec.fits,
@@ -36,6 +39,11 @@ const kaykit = (id: string, spec: PropSpec): PropItem => {
     ...(spec.rotationY !== undefined ? { rotationY: spec.rotationY } : {}),
   };
 };
+
+const kaykit = kaykitIn(KAYKIT_DIR);
+const furniture = kaykitIn(FURNITURE_DIR);
+const bathroom = kaykitIn(BATHROOM_DIR);
+const cafe = kaykitIn(CAFE_DIR);
 
 const ON_COUNTER: readonly SlotKind[] = ["counter-top"];
 const ON_FLOOR: readonly SlotKind[] = ["floor-left", "floor-right", "back"];
@@ -70,27 +78,47 @@ export const KAYKIT_PROPS: readonly PropItem[] = [
 
 // Nat Kit files are local-only (public/dev-assets is git-ignored) until the author confirms the license.
 export const NAT_KIT_DIR = "/dev-assets/nat-kit";
-// Raw Nat Kit characters are 2.2 tall; scaled to match the 1.55 chibi height.
-export const NAT_KIT_SCALE = 1.55 / 2.2;
-const NAT_KIT_MATERIALS: MaterialSettings = { textures: { Material: `${NAT_KIT_DIR}/texture.png` }, colors: { metal: 0x9aa3ad } };
 
-const natKit = (id: string, file: string, label: string, tags: readonly string[], size: Vec3, fits: readonly SlotKind[], rotationY: number, surface?: number): PropItem => ({
-  kind: "prop",
-  id,
-  label,
-  tags,
-  url: `${NAT_KIT_DIR}/${file}`,
-  materials: NAT_KIT_MATERIALS,
-  scale: NAT_KIT_SCALE,
-  rotationY,
-  size,
-  fits,
-  ...(surface !== undefined ? { surface } : {}),
-  local: true,
-});
+const SIDES: readonly SlotKind[] = ["floor-left", "floor-right"];
 
-export const NAT_KIT_PROPS: readonly PropItem[] = [
-  natKit("workbench", "wood table.fbx", "Wooden workbench", ["workshop", "wood", "table"], [1.55, 0.676, 0.83], ["counter", "back"], Math.PI / 2, 0.676),
-  natKit("saw", "saw_01.fbx", "Saw", ["workshop", "tool", "wood"], [0.54, 0.1, 0.24], ON_COUNTER, 0.3),
-  natKit("hammer", "hammmer.fbx", "Hammer", ["workshop", "tool"], [0.36, 0.1, 0.18], ON_COUNTER, -0.6),
+export const FURNITURE_PROPS: readonly PropItem[] = [
+  furniture("couch", { file: "couch_pillows", label: "Couch", tags: ["home", "living room", "hotel", "lobby", "seat"], raw: [3, 1.22, 1.6], scale: FURNITURE, fits: ["back"] }),
+  furniture("armchair", { file: "armchair_pillows", label: "Armchair", tags: ["home", "living room", "hotel", "lobby", "seat"], raw: [1.8, 1.22, 1.6], scale: FURNITURE, fits: ON_FLOOR }),
+  furniture("dining-table", { file: "table_medium", label: "Table", tags: ["home", "kitchen", "table", "office", "school"], raw: [2, 1, 2], scale: FURNITURE, fits: ["counter", "back"], surface: true }),
+  furniture("coffee-table", { file: "table_low", label: "Coffee table", tags: ["home", "living room", "hotel", "lobby", "table"], raw: [2.4, 0.5, 1.5], scale: FURNITURE, fits: ["counter"], surface: true }),
+  furniture("side-table", { file: "table_small", label: "Side table", tags: ["home", "bedroom", "table"], raw: [1, 1, 1], scale: FURNITURE, fits: ON_FLOOR }),
+  furniture("cabinet", { file: "cabinet_medium_decorated", label: "Cabinet with ornaments", tags: ["home", "office", "hotel", "shop", "storage"], raw: [2.04, 1.83, 1], scale: FURNITURE, fits: ["back"] }),
+  furniture("small-cabinet", { file: "cabinet_small_decorated", label: "Small cabinet", tags: ["home", "bedroom", "office", "storage"], raw: [1.05, 1.62, 1.1], scale: FURNITURE, fits: ON_FLOOR }),
+  furniture("floor-lamp", { file: "lamp_standing", label: "Floor lamp", tags: ["home", "living room", "hotel", "lobby", "light"], raw: [1, 2.52, 1], scale: FURNITURE, fits: ON_FLOOR }),
+  furniture("table-lamp", { file: "lamp_table", label: "Table lamp", tags: ["home", "bedroom", "office", "hotel", "light"], raw: [1, 1.02, 1], scale: FURNITURE, fits: ON_COUNTER }),
+  furniture("photo-frame", { file: "pictureframe_standing_A", label: "Photo frame", tags: ["home", "family", "office"], raw: [0.5, 0.62, 0.38], scale: FURNITURE, fits: ON_COUNTER }),
+  furniture("small-cactus", { file: "cactus_small_A", label: "Small potted cactus", tags: ["home", "office", "plant", "shop"], raw: [0.5, 0.55, 0.5], scale: FURNITURE, fits: ON_COUNTER }),
+  furniture("potted-cactus", { file: "cactus_medium_A", label: "Potted cactus", tags: ["home", "office", "plant", "shop", "hotel"], raw: [0.88, 0.83, 0.84], scale: FURNITURE, fits: SIDES }),
+  furniture("bed", { file: "bed_single_A", label: "Single bed", tags: ["bedroom", "hotel", "hostel", "home", "sleep"], raw: [3, 1, 1.6], scale: FURNITURE, fits: ["back"], rotationY: Math.PI / 2 }),
+  furniture("wooden-chair", { file: "chair_B_wood", label: "Wooden chair", tags: ["home", "kitchen", "school", "seat"], raw: [0.75, 1.26, 0.85], scale: FURNITURE, fits: ON_FLOOR }),
+];
+
+export const BATHROOM_PROPS: readonly PropItem[] = [
+  bathroom("bathtub", { file: "bath", label: "Bathtub", tags: ["bathroom", "hotel", "home", "bath"], raw: [3, 1.61, 2], scale: FURNITURE, fits: ["back"], rotationY: Math.PI / 2 }),
+  bathroom("shower", { file: "shower", label: "Shower", tags: ["bathroom", "hotel", "hostel", "gym"], raw: [1.14, 2, 1.18], scale: FURNITURE, fits: ON_FLOOR }),
+  bathroom("bathroom-cabinet", { file: "cabinet_bathroom", label: "Bathroom cabinet", tags: ["bathroom", "hotel", "home", "storage"], raw: [2, 1.98, 1.54], scale: FURNITURE, fits: ["back"] }),
+  bathroom("potted-plant", { file: "plant", label: "Potted plant", tags: ["plant", "home", "hotel", "office", "shop"], raw: [0.82, 0.64, 0.82], scale: FURNITURE, fits: SIDES }),
+  bathroom("bin", { file: "bin", label: "Small bin", tags: ["bathroom", "home", "office"], raw: [0.55, 0.5, 0.55], scale: FURNITURE, fits: SIDES }),
+  bathroom("towels", { file: "towel_stacked", label: "Stack of towels", tags: ["bathroom", "hotel", "hostel", "gym", "shop"], raw: [0.8, 0.6, 0.8], scale: FURNITURE, fits: ON_COUNTER }),
+  bathroom("toothbrush-cup", { file: "toothbrush_cup_decorated", label: "Toothbrush cup", tags: ["bathroom", "hotel", "home", "pharmacy"], raw: [0.29, 0.7, 0.34], scale: FURNITURE, fits: ON_COUNTER }),
+  bathroom("soap-dish", { file: "soap_dish_pink", label: "Soap dish", tags: ["bathroom", "hotel", "pharmacy", "shop"], raw: [0.5, 0.2, 0.3], scale: FURNITURE, fits: ON_COUNTER }),
+  bathroom("rubber-duck", { file: "ducky", label: "Rubber duck", tags: ["bathroom", "toy", "home", "shop"], raw: [0.3, 0.4, 0.42], scale: FURNITURE, fits: ON_COUNTER }),
+  bathroom("toilet-rolls", { file: "toilet_roll_stack", label: "Toilet rolls", tags: ["bathroom", "shop", "supermarket", "hotel"], raw: [0.6, 0.6, 0.3], scale: FURNITURE, fits: ON_COUNTER }),
+  bathroom("candle", { file: "candle", label: "Candle", tags: ["home", "bathroom", "restaurant", "gift"], raw: [0.29, 0.37, 0.29], scale: FURNITURE, fits: ON_COUNTER }),
+];
+
+export const CAFE_PROPS: readonly PropItem[] = [
+  cafe("coffee-machine", { file: "coffee_machine", label: "Coffee machine", tags: ["cafe", "coffee", "bakery", "restaurant", "kitchen"], raw: [0.94, 1.46, 0.99], scale: FURNITURE, fits: ON_COUNTER }),
+  cafe("cash-register", { file: "cash_register", label: "Cash register", tags: ["shop", "cafe", "bakery", "market", "pay", "price"], raw: [0.94, 1.25, 0.87], scale: FURNITURE, fits: ON_COUNTER }),
+  cafe("display-case", { file: "display_case_short", label: "Cake display case", tags: ["bakery", "cafe", "cake", "dessert", "shop"], raw: [1, 1.55, 1.35], scale: FURNITURE, fits: ON_FLOOR }),
+  cafe("long-display-case", { file: "display_case_long", label: "Long cake display case", tags: ["bakery", "cafe", "cake", "dessert", "shop"], raw: [2, 1.55, 1.35], scale: FURNITURE, fits: ["back"] }),
+  cafe("takeaway-cups", { file: "coffee_cup_takeaway_stacked", label: "Takeaway coffee cups", tags: ["cafe", "coffee", "drink", "takeaway"], raw: [0.35, 0.59, 0.34], scale: FURNITURE, fits: ON_COUNTER }),
+  cafe("cookie-jar", { file: "cookie_jar", label: "Cookie jar", tags: ["bakery", "cafe", "dessert", "home"], raw: [0.55, 0.76, 0.55], scale: FURNITURE, fits: ON_COUNTER }),
+  cafe("pastry-stand", { file: "pastry_stand_A_decorated", label: "Cake stand with pastries", tags: ["bakery", "cafe", "cake", "dessert"], raw: [0.8, 0.53, 0.8], scale: FURNITURE, fits: ON_COUNTER }),
+  cafe("mugs", { file: "mug_B_stacked", label: "Stacked mugs", tags: ["cafe", "coffee", "tea", "kitchen", "home"], raw: [0.57, 0.63, 0.42], scale: FURNITURE, fits: ON_COUNTER }),
 ];

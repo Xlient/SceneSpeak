@@ -50,6 +50,7 @@ const useBackdrop = (lesson: PlayableLesson): { url?: string } | undefined => {
   const media = useGeneratedMedia(wanted ? load : null, key);
   if (!lesson.backdrop) return undefined;
   if (lesson.backdrop.url) return { url: lesson.backdrop.url };
+  if (media.status === "unavailable") return undefined;
   return media.status === "ready" ? { url: media.url } : {};
 };
 

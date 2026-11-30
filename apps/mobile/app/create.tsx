@@ -12,8 +12,14 @@ import { color, outline, radius } from "../src/theme/tokens";
 import { GenerationSteps, type StepId } from "../src/ui/generation-steps";
 import { ToyButton } from "../src/ui/toy-button";
 import { LanguagePicker } from "../src/ui/language-picker";
+import { RequestHelper } from "../src/ui/request-helper";
 
-const EXAMPLES = ["Opening a bank account", "Asking a neighbour to borrow a ladder", "Checking in at a hotel", "Buying fruit at the market"];
+const EXAMPLES = [
+  "At the bank, asking the cashier to open an account",
+  "Asking my neighbour to borrow a ladder for the weekend",
+  "At a hotel, checking in with the receptionist for two nights",
+  "At the market, buying a kilo of apples from the seller",
+];
 
 type Status =
   | { kind: "editing" }
@@ -113,6 +119,7 @@ export default function CreateLessonScreen() {
             {inputError}
           </Text>
         )}
+        <RequestHelper request={prompt} disabled={working} onUse={setPrompt} />
         <View style={styles.chips} accessibilityRole="list" accessibilityLabel="Examples">
           {EXAMPLES.map((example) => (
             <ToyButton key={example} label={example} tint={color.cream} disabled={working} onPress={() => setPrompt(example)}>

@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { RequestHelper } from "./request-helper";
 import { type GenerationStep, LESSON_PROMPT_MAX, type LibraryMatch, checkLessonPrompt } from "@scenespeak/core/lesson/generator";
 import { languagesByInference } from "@scenespeak/core/language/language-filter";
 import { DEFAULT_LESSON_LANGUAGE, type LessonLanguageCode, findLanguage } from "@scenespeak/core/language/languages";
@@ -9,7 +10,12 @@ import { catalogAssetUrls, prefetchUrls } from "@scenespeak/core/scene/catalog/p
 import { generateErrorMessage } from "./generate-error-message";
 import { useServices } from "./services-context";
 
-const EXAMPLES = ["Opening a bank account", "Asking a neighbour to borrow a ladder", "Checking in at a hotel", "Buying fruit at the market"];
+const EXAMPLES = [
+  "At the bank, asking the cashier to open an account",
+  "Asking my neighbour to borrow a ladder for the weekend",
+  "At a hotel, checking in with the receptionist for two nights",
+  "At the market, buying a kilo of apples from the seller",
+];
 
 type StepId = GenerationStep | "build";
 
@@ -179,6 +185,7 @@ export const CreateLessonScreen = ({ onReady, onPlayLibrary, onCancel }: CreateL
             {inputError}
           </p>
         )}
+        <RequestHelper request={prompt} disabled={working} onUse={setPrompt} />
         <div className="chips" role="group" aria-label="Examples">
           {EXAMPLES.map((example) => (
             <button key={example} type="button" className="chip" disabled={working} onClick={() => setPrompt(example)}>

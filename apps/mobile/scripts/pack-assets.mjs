@@ -9,7 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(here, "../../web/public");
 const OUT = join(here, "../assets/models");
 const MAP_FILE = join(here, "../src/scene/asset-map.generated.ts");
-const SOURCE_DIRS = ["assets/kaykit-restaurant"];
+const SOURCE_DIRS = ["assets/kaykit-restaurant", "assets/kaykit-furniture", "assets/tiny-treats-bathroom", "assets/tiny-treats-bakery"];
 
 const pad4 = (buffer, fill) => {
   const extra = (4 - (buffer.length % 4)) % 4;

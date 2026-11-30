@@ -109,3 +109,22 @@ describe("buildLessonPrompt in other languages", () => {
     expect(forLanguage("de")).not.toContain("native script");
   });
 });
+
+describe("buildLessonPrompt catalog listing", () => {
+  const prompt = buildLessonPrompt({ request: "borrowing a ladder", topic: "borrowing a ladder", intents: [], language: "es", catalog: CATALOG });
+
+  it("tells the model each prop's slots, tags and whether it's a surface", () => {
+    expect(prompt).toContain("- counter: Counter, surface (fits: counter, back; tags: counter, shop");
+    expect(prompt).toContain("- towels: Stack of towels (fits: counter-top; tags: bathroom");
+  });
+
+  it("lists room tags so the model can match the situation", () => {
+    expect(prompt).toContain("- living-room: Living room (tags: home, family");
+  });
+
+  it("explains the slots and asks for props that fit the place", () => {
+    expect(LESSON_SYSTEM_INSTRUCTION).toContain("counter-top = small items standing on it");
+    expect(LESSON_SYSTEM_INSTRUCTION).toContain("never mix in props from an unrelated place");
+  });
+});
+

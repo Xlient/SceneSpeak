@@ -60,6 +60,7 @@ export const resolveRecipe = (recipe: SceneRecipe, catalog: Catalog, scenario?: 
     else if (!item.fits.includes(slot)) issues.push({ code: "prop-does-not-fit-slot", detail: `"${id}" can't go in "${slot}".` });
     else props.push({ item, slot });
   }
+  const filled = withRoomDefaults(props, room, catalog);
 
   const lineIds = scenario ? new Set(scenario.lines.map((l) => l.id)) : undefined;
   const poses = new Map<string, Animation>();
@@ -68,7 +69,21 @@ export const resolveRecipe = (recipe: SceneRecipe, catalog: Catalog, scenario?: 
     else poses.set(lineId, animation);
   }
 
-  return { resolved: { room, character, props, poses }, issues };
+  return { resolved: { room, character, props: filled, poses }, issues };
+};
+
+const roomDefaults = (room: RoomItem, catalog: Catalog, keep: (prop: ResolvedProp) => boolean): ResolvedProp[] =>
+  room.defaultProps.flatMap(({ item: id, slot }) => {
+    const item = findProp(catalog, id);
+    const prop = item ? { item, slot } : undefined;
+    return prop && keep(prop) ? [prop] : [];
+  });
+
+/** Every slot the recipe left empty gets the room's defaults for it; the recipe's own picks are never replaced. */
+export const withRoomDefaults = (props: readonly ResolvedProp[], room: RoomItem, catalog: Catalog): readonly ResolvedProp[] => {
+  const filled = new Set<SlotKind>(props.map((p) => p.slot));
+  const defaults = roomDefaults(room, catalog, (p) => !filled.has(p.slot));
+  return defaults.length === 0 ? props : [...defaults, ...props];
 };
 
 export type RecipeParseResult =

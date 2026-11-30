@@ -8,7 +8,7 @@ describe("buildPlayableLesson", () => {
     const lesson = buildPlayableLesson(ORDERING_AT_THE_BAKERY, ORDERING_AT_THE_BAKERY_RECIPE);
     expect(lesson.issues).toEqual([]);
     expect(lesson.manifest.room).toBe("bakery");
-    expect(lesson.manifest.props.filter((p) => p.id === "bread-roll")).toHaveLength(2);
+    expect(lesson.manifest.props.map((p) => p.id)).toEqual(expect.arrayContaining(["pastry-stand", "cash-register", "oven"]));
   });
 
   it("uses the fallback room when the recipe is garbage", () => {

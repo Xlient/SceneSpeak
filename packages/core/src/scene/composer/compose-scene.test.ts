@@ -75,10 +75,10 @@ describe("composeScene", () => {
   });
 
   it("drops counter-top items when nothing is there to hold them", () => {
-    const { manifest, issues } = composeScene(
-      resolve({ room: "bakery", character: "baker", props: [{ item: "jar", slot: "counter-top" }], poses: [] }),
-      { id: "t" },
-    );
+    const bare = resolve({ room: "bakery", character: "baker", props: [], poses: [] });
+    const jar = CATALOG.props.find((p) => p.id === "jar");
+    if (!jar) throw new Error("jar missing from catalog");
+    const { manifest, issues } = composeScene({ ...bare, props: [{ item: jar, slot: "counter-top" }] }, { id: "t" });
     expect(manifest.props).toEqual([]);
     expect(issues.map((i) => i.code)).toEqual(["no-surface"]);
   });
@@ -86,7 +86,7 @@ describe("composeScene", () => {
   it("drops what doesn't fit and reports it", () => {
     const ovens = Array.from({ length: 5 }, () => ({ item: "oven", slot: "back" as const }));
     const { manifest, issues } = composeScene(resolve({ room: "bakery", character: "baker", props: ovens, poses: [] }), { id: "t" });
-    expect(manifest.props.length).toBe(3);
+    expect(manifest.props.filter((p) => p.id === "oven")).toHaveLength(3);
     expect(issues.filter((i) => i.code === "no-space")).toHaveLength(2);
   });
 
