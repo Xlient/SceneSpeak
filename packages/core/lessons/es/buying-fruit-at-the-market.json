@@ -38,7 +38,7 @@
     "props": [
       { "item": "counter", "slot": "counter" },
       { "item": "counter", "slot": "counter" },
-      { "item": "bowl", "slot": "counter-top" },
+      { "item": "cash-register", "slot": "counter-top" },
       { "item": "jar", "slot": "counter-top" },
       { "item": "crate-tomatoes", "slot": "back" },
       { "item": "crate-carrots", "slot": "back" },

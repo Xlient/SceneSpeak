@@ -76,13 +76,13 @@ const Shell = ({ authClient }: { authClient: AuthClient | null }) => {
     setScreen({ kind: "page", page });
   };
   const play = (featured: FeaturedLesson, mode: LessonMode) =>
-    setScreen({ kind: "lesson", lesson: buildPlayableLesson(featured.scenario, featured.recipe), mode, origin: { kind: "builtin" } });
+    setScreen({ kind: "lesson", lesson: { ...buildPlayableLesson(featured.scenario, featured.recipe), backdrop: {} }, mode, origin: { kind: "builtin" } });
   const playLibrary = async (id: string) => {
     setNotice("Opening the lesson…");
     try {
       const lesson = parseLibraryLesson(await library.lesson(id));
       setNotice(null);
-      setScreen({ kind: "lesson", lesson: buildPlayableLesson(lesson.scenario, lesson.recipe), mode: "typing", origin: { kind: "library", id } });
+      setScreen({ kind: "lesson", lesson: { ...buildPlayableLesson(lesson.scenario, lesson.recipe), backdrop: {} }, mode: "typing", origin: { kind: "library", id } });
     } catch (error) {
       setNotice(error instanceof NotConnectedError ? error.message : "Couldn't open that lesson. It may have been removed.");
     }

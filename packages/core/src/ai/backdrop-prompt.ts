@@ -6,6 +6,7 @@ const ROOM_KIND: Record<RoomStyle, string> = {
   workshop: "a cosy wooden carpentry workshop",
   bakery: "a sunny little bakery",
   shop: "a bright, friendly shop",
+  home: "a cosy room in a family home",
 };
 
 /**

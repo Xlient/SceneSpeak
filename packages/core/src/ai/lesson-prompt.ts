@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { languageName, romanizationOf } from "../language/languages";
-import type { Catalog } from "../scene/catalog/catalog-types";
+import type { Catalog, PropItem, RoomItem } from "../scene/catalog/catalog-types";
 import { sceneRecipeJsonSchema } from "../scene/recipe/scene-recipe";
 import { type Intent, LEARNER_SPEAKER, Scenario } from "../schemas";
 import { MIN_LEARNER_TURNS, MIN_LESSON_LINES } from "./lesson-parse";
@@ -18,6 +18,8 @@ export const LESSON_SYSTEM_INSTRUCTION = [
   `Learner lines use speaker "${LEARNER_SPEAKER}" and set expects to a goal id; other lines set expects to null.`,
   "Each learner line's text is an example answer the learner could give.",
   "Build the scene recipe only from the room, character and prop IDs listed in the prompt.",
+  "Pick the room whose tags best match the situation, then 5 to 9 props someone would really see there. Prefer props whose tags match the situation or the room, and never mix in props from an unrelated place (no bathroom items in a café).",
+  "Slots: counter = the counter or table between the learner and the character; counter-top = small items standing on it (only if the counter slot has a surface); back = big furniture against the back wall; floor-left and floor-right = furniture at the sides. Fill every slot, and put each prop only in a slot listed in its fits.",
   "Every cast characterId must be one of the listed character IDs.",
   "Reply with JSON only.",
 ].join("\n");
@@ -67,6 +69,14 @@ const scriptNote = (code: string): string | null => {
 const listIds = (items: readonly { id: string; label: string }[]): string =>
   items.map((item) => `- ${item.id}: ${item.label}`).join("\n");
 
+const listRooms = (rooms: readonly RoomItem[]): string =>
+  rooms.map((room) => `- ${room.id}: ${room.label} (tags: ${room.tags.join(", ")})`).join("\n");
+
+const listProps = (props: readonly PropItem[]): string =>
+  props
+    .map((prop) => `- ${prop.id}: ${prop.label}${prop.surface !== undefined ? ", surface" : ""} (fits: ${prop.fits.join(", ")}; tags: ${prop.tags.join(", ")})`)
+    .join("\n");
+
 const escapeTags = (text: string) => text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export const buildLessonPrompt = ({ request, topic, intents, language, catalog }: LessonPromptInput): string =>
@@ -78,11 +88,11 @@ export const buildLessonPrompt = ({ request, topic, intents, language, catalog }
     ...(intents.length > 0 ? [`Skills that may fit (use only those that suit the request): ${intents.join(", ")}`] : []),
     `Learner speaker id: "${LEARNER_SPEAKER}"`,
     "",
-    `Rooms:\n${listIds(catalog.rooms)}`,
+    `Rooms:\n${listRooms(catalog.rooms)}`,
     "",
     `Characters:\n${listIds(catalog.characters)}`,
     "",
-    `Props:\n${listIds(catalog.props)}`,
+    `Props:\n${listProps(catalog.props)}`,
   ]
     .filter((part) => part !== null)
     .join("\n");

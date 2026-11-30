@@ -3,7 +3,7 @@ import type { MaterialSettings, Vec3 } from "../scene-manifest";
 export const SLOT_KINDS = ["counter", "counter-top", "back", "floor-left", "floor-right"] as const;
 export type SlotKind = (typeof SLOT_KINDS)[number];
 
-export const ROOM_STYLES = ["workshop", "bakery", "shop"] as const;
+export const ROOM_STYLES = ["workshop", "bakery", "shop", "home"] as const;
 export type RoomStyle = (typeof ROOM_STYLES)[number];
 
 export interface PropItem {
@@ -74,6 +74,13 @@ export interface RoomItem {
   slots: readonly SlotDef[];
   /** CSS gradient stops shown when there's no painted backdrop. */
   gradient: readonly [string, string];
+  /** Used when the recipe leaves the room bare or puts counter-top items on nothing. */
+  defaultProps: readonly RoomProp[];
+}
+
+export interface RoomProp {
+  item: string;
+  slot: SlotKind;
 }
 
 export interface Catalog {

@@ -647,6 +647,41 @@ textarea {
   resize: vertical;
 }
 
+.request-helper {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.request-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.request-checks li.done {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.request-fields {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  justify-items: start;
+}
+
+.request-field {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  font-weight: 600;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

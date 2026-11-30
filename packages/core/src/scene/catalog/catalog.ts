@@ -1,10 +1,10 @@
 import type { Catalog, CharacterItem, PropItem, RoomItem } from "./catalog-types";
 import { CHARACTERS } from "./characters";
-import { KAYKIT_PROPS, NAT_KIT_PROPS } from "./props";
+import { BATHROOM_PROPS, CAFE_PROPS, FURNITURE_PROPS, KAYKIT_PROPS } from "./props";
 import { ROOMS } from "./rooms";
 
 export const CATALOG: Catalog = {
-  props: [...KAYKIT_PROPS, ...NAT_KIT_PROPS],
+  props: [...KAYKIT_PROPS, ...FURNITURE_PROPS, ...BATHROOM_PROPS, ...CAFE_PROPS],
   characters: CHARACTERS,
   rooms: ROOMS,
   fallbackRoomId: "shop-counter",

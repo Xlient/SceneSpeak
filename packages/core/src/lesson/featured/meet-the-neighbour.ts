@@ -41,9 +41,9 @@ export const MEET_THE_NEIGHBOUR_RECIPE: SceneRecipe = {
   props: [
     { item: "work-table", slot: "counter" },
     { item: "work-table", slot: "counter" },
-    { item: "workbench", slot: "back" },
     { item: "cutting-board", slot: "counter-top" },
-    { item: "saw", slot: "counter-top" },
+    { item: "mugs", slot: "counter-top" },
+    { item: "cabinet", slot: "back" },
     { item: "crate-carrots", slot: "floor-left" },
     { item: "stool", slot: "floor-right" },
   ],
